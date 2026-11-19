@@ -1,6 +1,6 @@
 # Laravel project rules
 
-Before editing project code, read the cross-cutting rules in `app/CLAUDE.md`, including when the file is under `bootstrap/`, `routes/`, `resources/`, `tests/`, `database/`, `config/`, or `lang/`. Then read the directory rules along the edited file's path; the most specific applicable rules take precedence.
+Before editing project code, read the cross-cutting rules in `app/CLAUDE.md`, including when the file is under `bootstrap/`, `routes/`, `resources/`, `tests/`, `database/`, `config/`, or `lang/`. Then read the directory rules along the edited file's path; the most specific applicable rules take precedence. Claude Code loads each `CLAUDE.md` on that path by itself the first time you read, write or edit a file in its directory, so under Claude Code do not open those by hand; read explicitly only the ones outside the edited file's ancestry, such as `app/CLAUDE.md` for the directories above.
 
 Rule references use this repository's canonical `CLAUDE.md` paths. In an installed project, resolve each reference in the same directory using your selected agent's installed filename: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, or `.clinerules`. The installer renames files but does not rewrite their contents. Read the referenced file explicitly when it is outside the edited file's ancestry.
 
