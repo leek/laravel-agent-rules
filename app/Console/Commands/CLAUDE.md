@@ -23,6 +23,7 @@ Subscription::query()->whereKey($subscription->id)->where('expires_at', '<', now
     ->update(['status' => SubscriptionStatus::Expired]);
 ```
 
+- **SHOULD** print each item before processing it and a summary at the end, so a crash shows which item caused it.
 - **SHOULD** use `Validator::make(...)` for complex option / argument / prompt validation instead of hand-written `if` trees. Print validation errors and return `Command::INVALID`.
 
 ## Create

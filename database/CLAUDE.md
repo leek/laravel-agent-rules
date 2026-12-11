@@ -21,13 +21,13 @@ Schema design + naming conventions. Sub-directory rules:
 ## Primary keys
 
 - **MUST** name the PK `id`.
-- **SHOULD** use auto-incrementing big integer for internal-only tables.
-- **SHOULD** use UUID (or ULID) PK when the row will be exposed in a public URL or contains sensitive data (orders, invoices, bank accounts).
+- **SHOULD** use an auto-incrementing big integer.
+- **SHOULD** give a row that is exposed in a public URL or holds sensitive data (orders, invoices, bank accounts) a separate UUID/ULID column for external use, and keep `id` internal — see **UUIDs** below.
 
 ## Foreign keys
 
-- **MUST** name `{singular_model}_id`.
-- **SHOULD** declare with `foreignId(...)->constrained()` and an explicit `onDelete()` policy.
+- **MUST** name `{singular_model}_id`, or after the role when the key carries domain meaning (`owner_id`, `approved_by`) — see **Relationships** in `app/Models/CLAUDE.md`.
+- **SHOULD** declare with `foreignIdFor(Model::class)->constrained()` and an explicit `onDelete()` policy — see `database/migrations/CLAUDE.md`.
 
 ## Column type → name patterns
 
@@ -44,7 +44,7 @@ Order columns top-to-bottom as:
 3. Domain columns, ordered by priority and **grouped by context**
 4. Native timestamps (`created_at`, `updated_at`, `deleted_at`)
 
-> When adding columns in later migrations on **MySQL/MariaDB**, **SHOULD** use `after()` / `before()` to preserve this ordering. Those modifiers are MySQL/MariaDB-only — Postgres, SQLite, and SQL Server do not support column positioning; omit them there.
+> When adding columns in later migrations on **MySQL/MariaDB**, **SHOULD** use `after()` / `first()` to preserve this ordering. Those modifiers are MySQL/MariaDB-only — Postgres, SQLite, and SQL Server do not support column positioning; omit them there.
 
 ## Common column patterns
 

@@ -132,6 +132,12 @@ Reserve named queues for priority bands; dispatch with `->onQueue('high')`:
 SendWelcomeEmailJob::dispatch($user)->onQueue('high');
 ```
 
+In Laravel 13, **PREFER** `Queue::route()` in a service provider's `boot()` when a job always uses the same queue or connection, so call sites don't repeat it. It also accepts an interface, trait or parent class. Not available in Laravel 12.
+
+```php
+Queue::route(ProcessPaymentJob::class, connection: 'redis', queue: 'payments');
+```
+
 ## Trim serialized payload — `#[WithoutRelations]`
 
 When a job constructor accepts a model that was eager-loaded upstream, the relations get serialized into the queue payload — bloating Redis/DB and risking stale relations at run time. Annotate the param with `#[WithoutRelations]` to strip them before serialization:

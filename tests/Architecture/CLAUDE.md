@@ -35,7 +35,7 @@ arch('controllers')->expect('App\Http\Controllers')->toHaveSuffix('Controller');
 arch('jobs')->expect('App\Jobs')->toHaveSuffix('Job');
 arch('commands')->expect('App\Console\Commands')->toHaveSuffix('Command');
 arch('requests')->expect('App\Http\Requests')->toHaveSuffix('Request');
-arch('resources')->expect('App\Http\Resources')->toHaveSuffix('Resource');
+arch('resources')->expect('App\Http\Resources')->toHaveSuffix('Resource'); // list any {SingularModel}Collection wrapper in ->ignoring([...])
 arch('policies')->expect('App\Policies')->toHaveSuffix('Policy');
 arch('observers')->expect('App\Observers')->toHaveSuffix('Observer');
 arch('services')->expect('App\Services')->toHaveSuffix('Service');

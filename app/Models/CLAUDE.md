@@ -248,6 +248,12 @@ Order::query()->chunkById(500, fn (Collection $orders) => $orders->each->recompu
 Product::query()->upsert($rows, uniqueBy: ['sku'], update: ['price', 'name']);
 ```
 
+### Pruning old rows
+
+**PREFER** the `Prunable` trait over a hand-written cleanup command when rows expire by a rule (logs, read notifications, long-trashed records). Return the expired rows from `prunable()` and schedule `model:prune` in `routes/console.php`.
+
+- `MassPrunable` deletes by query, so `pruning()`, model events and observers never run. Use it only when nothing depends on them; otherwise use `Prunable`.
+
 ## Model events — keep them light
 
 - **MUST NOT** do heavy work in `creating`/`updating`/`saved` (HTTP calls, file IO, large recomputations). Dispatch a queued Job instead — observer callbacks block the write path and can balloon request latency.

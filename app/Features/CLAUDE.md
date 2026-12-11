@@ -71,10 +71,10 @@ $variant = Feature::value('checkout-cta-color'); // string|bool
 Route::middleware([EnsureFeaturesAreActive::using('new-checkout')])->group(/* ... */);
 ```
 
-Custom inactive response:
+Custom inactive response (`abort(404)` keeps the shared API 404 body — see `app/Exceptions/CLAUDE.md`):
 
 ```php
-EnsureFeaturesAreActive::whenInactive(fn () => response()->json(['error' => 'Not available'], 404));
+EnsureFeaturesAreActive::whenInactive(fn () => abort(404));
 ```
 
 ## Testing

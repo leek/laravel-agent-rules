@@ -50,11 +50,13 @@ public function rules(): array
 - **PREFER** an inline closure rule for one-shot logic used in one place:
 
 ```php
-'slug' => [
+'delivery_date' => [
+    'bail',
     'required',
+    'date',
     function (string $attribute, mixed $value, Closure $fail) {
-        if (Post::where('slug', $value)->exists()) {
-            $fail(__('validation.slug_taken'));
+        if (Carbon::parse($value)->isWeekend()) {
+            $fail(__('validation.weekday_only'));
         }
     },
 ],

@@ -66,7 +66,7 @@ public function update(User $user, Post $post): Response
 }
 ```
 
-- `Response::deny('You cannot edit this post.')` — 403 with message.
+- `Response::deny(__('posts.cannot_edit'))` — 403 with message.
 - `Response::denyWithStatus(402)` — custom HTTP status.
 - `Response::denyAsNotFound()` — 404; useful for IDOR-resistant endpoints.
 

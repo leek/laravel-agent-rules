@@ -48,8 +48,8 @@ Livewire 4 also places single-file and multi-file components here. Those use `ap
 Used as:
 
 ```blade
-<x-alert type="success" title="Saved">
-    Your changes were saved.
+<x-alert type="success" :title="__('app.saved')">
+    {{ __('app.changes_saved') }}
 </x-alert>
 ```
 

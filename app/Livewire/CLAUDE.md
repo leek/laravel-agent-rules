@@ -23,7 +23,7 @@ These rules apply to class-based components under `app/Livewire/` and single-fil
 
 ## Authorization
 
-- **MUST** call `$this->authorize(...)` in `mount()` AND inside every action method that mutates state. A `mount()`-only check is bypassable — the component is alive in the browser and any public method is callable directly.
+- **MUST** call `$this->authorize(...)` in `mount()` AND inside every action method that mutates state. A `mount()`-only check is bypassable — the component is alive in the browser and any public method is callable directly. This holds even when the method calls an Action that repeats the check.
 
 ❌ Authorized only in `mount()` — `publish()` is unchecked:
 

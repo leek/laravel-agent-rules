@@ -18,6 +18,7 @@
 - **PREFER** scoping ownership before lookup (`whereBelongsTo($request->user())->findOrFail($id)`) when non-owned records should be indistinguishable from missing records. `findOrFail()` then `abort(403)` leaks that the record exists.
 - **SHOULD** be a resource controller for CRUD endpoints.
 - **SHOULD** be an invokable controller (`__invoke`) for one-off single-action endpoints.
+- **PREFER** a new resource controller over an extra method when the operation is CRUD on another concept: favoriting a post is `store` / `destroy` on `FavoritePostController`, not `PostController@favorite`.
 - **AVOID** extracting an Action for trivial CRUD that is just validate → create/update/delete → redirect/return. Extract when the operation has branching, side effects, reuse across entry points, or enough logic to test independently.
 - **MUST** namespace by audience when there are multiple variants:
 
@@ -63,6 +64,8 @@ final class PostController extends Controller implements HasMiddleware
     }
 }
 ```
+
+Laravel 13 also offers the `#[Middleware(...)]` and `#[Authorize(...)]` attributes (`Illuminate\Routing\Attributes\Controllers`). Either form is fine there; use one consistently. `#[Authorize]` counts as the one HTTP check in **Security** in `app/CLAUDE.md`. Not available in Laravel 12.
 
 ## Example
 

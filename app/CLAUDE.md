@@ -1,6 +1,6 @@
 # Laravel Agent Rules
 
-Cross-cutting conventions for the whole project. Per-class-type rules live in the matching directory's `CLAUDE.md` — read both when editing a file.
+Cross-cutting conventions for the whole project. Per-class-type rules live in the matching directory's `CLAUDE.md`; both apply to every edit. The root `CLAUDE.md` says which files to open yourself.
 
 All rules below are **MUST** unless tagged **SHOULD** / **PREFER** / **AVOID**.
 
@@ -43,8 +43,9 @@ Group classes by **business domain** in a subfolder *inside* the class-type fold
 ## Code style (cross-cutting)
 
 - **MUST** keep each method doing one thing. Extract a well-named `private`/`protected` helper instead of nesting conditionals or growing a method past one screen.
+- **PREFER** early returns over `else`: handle the failing conditions first and leave the happy path last, unindented.
 - **PREFER** descriptive method and variable names over comments. Write a comment only to explain *why* (non-obvious intent, an edge case), never *what* the code already says.
-- **MUST** use native type hints and return types; **AVOID** DocBlocks that merely restate them. Use a DocBlock only for types PHP can't express natively (array shapes, `iterable`-of) — e.g. `/** @var OrderItemData[] */`.
+- **MUST** use native type hints and return types; **AVOID** DocBlocks that merely restate them. Use a DocBlock only for types PHP can't express natively (array shapes, `iterable`-of) — e.g. `/** @var OrderItemData[] */`. Give a collection its key and value types (`/** @return Collection<int, Order> */`).
 - **PREFER** modern PHP syntax where it improves clarity: constructor property promotion, `readonly`, enums, `match`, nullsafe `?->`, named arguments, first-class callables.
 - **PREFER** the shortest readable Laravel syntax: `session('cart')` over `Session::get('cart')`; `$request->name` over `$request->input('name')`; `now()`/`today()`; `back()`; `$model->relation?->id`; `compact('user')`; `->latest()`/`->oldest()`; `->where('active', 1)`; `->get(['id', 'name'])`; `->value('name')`.
 - **MUST** use community-standard Laravel and first-party tools; **AVOID** alien replacements. Eloquent (not Doctrine), Blade (not Twig), Policies (not Entrust), Sanctum/Passport for API auth, Migrations for schema, built-in localization, the Task Scheduler, Collections over plain arrays. Don't import patterns from other ecosystems (generic ORMs, repository-per-model, alternate templating/DI) when an idiomatic Laravel approach exists.
@@ -85,6 +86,7 @@ public function __construct(private readonly Mailer $mailer) {}
   - When an Action performs the operation, the Action owns the check and repeats it on the locked row (see **Lock, re-read, then decide**), so a job, command or listener that calls it is covered too.
   - The HTTP layer adds **at most one** check for an early 403: route `->can(...)` **or** Form Request `authorize()`, never both. With an Action behind it, that check is optional.
   - When no Action runs (simple CRUD), that one HTTP check is the owner.
+  - Livewire is the exception: `mount()` and every mutating method authorize even when an Action checks again, because the browser can call any public method directly — see `app/Livewire/CLAUDE.md`.
   - `$this->authorize()` requires the `AuthorizesRequests` trait. Never trust a client-supplied id alone for ownership or tenancy.
 - **MUST** scope lookups to the authenticated boundary (tenant, owner, team) in queries and validation (`exists` / `unique` rules) — global scopes and policies do not automatically protect every query.
 - **MUST NOT** concatenate request input into SQL, shell commands, or raw cache/key fragments. Whitelist sorts, filters, and report dimensions with an enum or explicit map.
@@ -102,7 +104,7 @@ A rule enforced on one path and missed on its twin is the most common defect fou
 - **Every entry point of the operation:** create and update, send and resend, UI and API and job and command. Put the guard in the shared callee (the Action or the model) so no caller can skip it. An effect applied on create (a provider setting, a derived column) also applies on update.
 - **Every reader of the status, enum or key you extended:** grep the old cases (`=== Status::X`, `where('status', ...)`, `match`, scopes, notification and banner copy). A reader that was never updated treats the new case as "not the old one". The same sweep applies when you re-key a relation or make a foreign key nullable: readers of the old key, and every early return on its null.
 - **A preview or dry-run calls the runtime's own decision code,** never a copy. A copy drifts, and the preview then promises what the write refuses.
-- **A predicate that a model scope owns is not restated** in a report, export or new query: call the scope. When a scope has an in-memory twin (`scopeOverdue()` and `isOverdue()`), change both and test that they agree on the same rows.
+- **A predicate that a model scope owns is not restated** in a report, export or new query: call the scope. When a scope has an in-memory twin (an `overdue()` scope and `isOverdue()`), change both and test that they agree on the same rows.
 - **Find the sibling first.** Before writing the logic, look for the existing implementation of the same operation or quantity and diff its guards against yours. The correct rule is often already next door.
 
 ```php
